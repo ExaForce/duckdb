@@ -409,6 +409,7 @@ void Pipeline::ResetForReschedule(bool reset_sink) {
 	if (reset_sink) {
 		ResetSinkForReschedule();
 	}
+	finished_operator = nullptr;
 	auto &client = GetClientContext();
 	auto allow_reuse = Settings::Get<EnableCachingOperatorsSetting>(client);
 	for (auto &op_ref : operators) {
