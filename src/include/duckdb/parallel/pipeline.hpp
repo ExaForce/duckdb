@@ -240,8 +240,6 @@ private:
 	shared_ptr<GlobalSourceState> source_state DUCKDB_GUARDED_BY(source_state_lock);
 	//! Lock for resetting or inspecting the global source state pointer
 	annotated_mutex source_state_lock;
-	//! Intermediate operator that finished this run of the pipeline, or nullptr
-	atomic<optional_ptr<PhysicalOperator>> finished_operator {nullptr};
 
 	//! The parent pipelines (i.e. pipelines that are dependent on this pipeline to finish)
 	vector<weak_ptr<Pipeline>> parents;
@@ -272,6 +270,9 @@ private:
 	//! The reason is that when we start a new pipeline we insert the current minimum batch index as a placeholder
 	//! Which leads to duplicate entries in the set of active batch indexes
 	multiset<idx_t> batch_indexes;
+	//! Intermediate operator that finished this run of the pipeline, or nullptr
+	//! Kept last so the layout of the preceding members matches the v2.0.1 release that extensions are built against
+	atomic<optional_ptr<PhysicalOperator>> finished_operator {nullptr};
 
 private:
 	void RemoveDependency(const shared_ptr<Pipeline> &pipeline);
