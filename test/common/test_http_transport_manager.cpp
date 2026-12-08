@@ -1466,4 +1466,27 @@ TEST_CASE("Extension downloads respect enable_external_access", "[http_transport
 	TestDeleteDirectory(extension_directory);
 }
 
+TEST_CASE("A bare install requests the default repository", "[http_transport_manager]") {
+	auto extension_directory = TestCreatePath("http_transport_manager_default_repository");
+	TestDeleteDirectory(extension_directory);
+	TestCreateDirectory(extension_directory);
+	DBConfig config;
+	config.SetOptionByName("extension_directory", extension_directory);
+	DuckDB db(nullptr, &config);
+	Connection connection(db);
+	auto provider = make_shared_ptr<MockHTTPUtil>(HTTPTransportReusePolicy::EPHEMERAL);
+	db.instance->config.SetHTTPUtil(provider);
+
+	// the mock serves no extension, so the install fails after the request was made
+	ExtensionInstallOptions options;
+	options.force_install = true;
+	REQUIRE_THROWS(ExtensionHelper::InstallExtension(*connection.context, "ext", options));
+	auto default_repository = ExtensionRepository::GetDefaultRepository(nullptr);
+	auto expected_url = ExtensionHelper::ExtensionFinalizeUrlTemplate(
+	    ExtensionHelper::ExtensionUrlTemplate(db.instance.get(), default_repository, ""), "ext");
+	CHECK(StringUtil::StartsWith(expected_url, ExtensionRepository::DEFAULT_REPOSITORY_URL));
+	CHECK(provider->state->initialized_paths == vector<string> {expected_url});
+	TestDeleteDirectory(extension_directory);
+}
+
 } // namespace duckdb

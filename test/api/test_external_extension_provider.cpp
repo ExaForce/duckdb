@@ -57,14 +57,17 @@ TEST_CASE("Automatic installs go to the linked local extension repository unless
 	for (auto &entry : config.linked_extensions) {
 		linked = linked || entry.name == "local_extension_repository";
 	}
-	auto core = ExtensionRepository::GetCoreRepository();
+	string default_repository = ExtensionRepository::DEFAULT_REPOSITORY_URL;
 	auto repository = ExtensionHelper::GetAutoinstallRepository(*db.instance);
 	CHECK(linked == !config.options.default_autoinstall_repository.empty());
-	CHECK(repository.path == (linked ? config.options.default_autoinstall_repository : core.path));
+	CHECK(repository.path == (linked ? config.options.default_autoinstall_repository : default_repository));
+	CHECK(ExtensionRepository::GetDefaultRepository(config).path == default_repository);
+	CHECK(ExtensionRepository::GetCoreRepository().path == "http://extensions.duckdb.org");
 
 	Connection con(db);
 	REQUIRE_NO_FAIL(con.Query("SET custom_extension_repository = 'http://custom.test'"));
 	CHECK(ExtensionHelper::GetAutoinstallRepository(*db.instance).path == "http://custom.test");
+	CHECK(ExtensionRepository::GetDefaultRepository(config).path == "http://custom.test");
 	REQUIRE_NO_FAIL(con.Query("SET autoinstall_extension_repository = 'http://autoinstall.test'"));
 	CHECK(ExtensionHelper::GetAutoinstallRepository(*db.instance).path == "http://autoinstall.test");
 	REQUIRE_NO_FAIL(con.Query("RESET autoinstall_extension_repository"));

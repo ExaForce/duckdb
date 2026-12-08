@@ -7,11 +7,11 @@
 statement ok
 set extension_directory='{TEST_DIR}/install_extension'
 
-# Check defaults are correct
+# Check defaults are correct: the default repository is the ExaForce bucket
 statement error
 INSTALL will_never_exist;
 ----
-<REGEX>:.*Failed to download extension "will_never_exist" at URL \"https?://extensions.duckdb.org.*
+<REGEX>:.*Failed to download extension "will_never_exist" at URL \"https?://s3.us-east-1.amazonaws.com/public.exaforce.com/duckdb-extensions/.*
 
 # Explicitly install from core
 statement error
@@ -50,11 +50,11 @@ FROM read_blob('https://duckdb.org/');
 
 # Now httpfs has to be loaded or autoloaded, we keep the test similar in struct as above via REGEX https that matches only https
 
-# Check defaults are correct
+# Check defaults are correct: the default repository is the ExaForce bucket
 statement error
 INSTALL will_never_exist;
 ----
-<REGEX>:.*Failed to download extension "will_never_exist" at URL \"https://extensions.duckdb.org.*
+<REGEX>:.*Failed to download extension "will_never_exist" at URL \"https://s3.us-east-1.amazonaws.com/public.exaforce.com/duckdb-extensions/.*
 
 # Explicitly install from core
 statement error

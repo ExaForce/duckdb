@@ -7,17 +7,29 @@
 statement ok
 set extension_directory='{TEST_DIR}/install_extension'
 
-# Check defaults are correct
+# Check defaults are correct: the default repository is the ExaForce bucket
 statement error
 INSTALL will_never_exist;
 ----
-<REGEX>:.*Failed to download extension "will_never_exist" at URL \"https?://extensions.duckdb.org.*
+<REGEX>:.*Failed to download extension "will_never_exist" at URL \"https?://s3.us-east-1.amazonaws.com/public.exaforce.com/duckdb-extensions/.*
 
 # Explicitly install from core
 statement error
 INSTALL will_never_exist FROM core;
 ----
 <REGEX>:.*Failed to download extension "will_never_exist" at URL \"https?://extensions.duckdb.org.*
+
+# custom_extension_repository overrides the default repository
+statement ok
+SET custom_extension_repository='http://127.0.0.1:9/override'
+
+statement error
+INSTALL will_never_exist;
+----
+<REGEX>:.*Failed to download extension "will_never_exist" at URL \"https?://127.0.0.1:9/override/.*
+
+statement ok
+RESET custom_extension_repository
 
 # Explicitly install from nightly
 statement error
