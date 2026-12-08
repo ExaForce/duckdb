@@ -13,6 +13,8 @@ set(BUILD_COMPLETE_EXTENSION_SET 1)
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/inet.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/ducklake.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/httpfs.cmake")
+# linked, so that installs from the bucket, which refuses plain http, go over https
+duckdb_extension_statically_link(httpfs)
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/aws.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/postgres_scanner.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/spatial.cmake")
