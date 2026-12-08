@@ -15,6 +15,11 @@ class TestPackageBuildVersion(unittest.TestCase):
         with patch.dict(os.environ, {'DUCKDB_VERSION': 'v2.0.0-alpha1'}, clear=True):
             self.assertEqual(package_build.git_dev_version(), 'v2.0.0-alpha1')
 
+    def test_exa_version_uses_named_extension_folder(self):
+        with patch.dict(os.environ, {'DUCKDB_VERSION': 'v2.0.1-exa2'}, clear=True):
+            self.assertEqual(package_build.git_dev_version(), 'v2.0.1-exa2')
+            self.assertEqual(package_build.normalized_duckdb_version(), 'v2.0.1-exa2')
+
     def test_legacy_explicit_version(self):
         with patch.dict(os.environ, {'OVERRIDE_GIT_DESCRIBE': 'v2.0.0-rc1'}, clear=True):
             self.assertEqual(package_build.git_dev_version(), 'v2.0.0-rc1')

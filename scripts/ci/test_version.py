@@ -48,18 +48,21 @@ class TestVersion(unittest.TestCase):
                         version.next_patch_version("2.0")
 
     def test_explicit_versions(self):
-        for explicit_version in ["v2.0.0", "v2.0.0-dev42", "v2.0.0-alpha42", "v2.0.0-rc1"]:
+        for explicit_version in ["v2.0.0", "v2.0.0-dev42", "v2.0.0-alpha42", "v2.0.0-rc1", "v2.0.1-exa2"]:
             with patch("version.next_patch_version") as next_patch_version:
                 self.assertEqual(version.resolve_version(explicit_version), explicit_version)
                 next_patch_version.assert_not_called()
 
     def test_invalid_explicit_version(self):
-        with self.assertRaisesRegex(ValueError, "Invalid DuckDB version"):
-            version.resolve_version("2.0.0")
+        for explicit_version in ["2.0.0", "v2.0.1-exa", "v2.0.1-exaX", "v2.0.1-foo1"]:
+            with self.subTest(explicit_version=explicit_version):
+                with self.assertRaisesRegex(ValueError, "Invalid DuckDB version"):
+                    version.resolve_version(explicit_version)
 
     def test_release_build(self):
         self.assertTrue(version.is_release_build("v2.0.0"))
         self.assertTrue(version.is_release_build("v2.0.0-alpha42"))
+        self.assertTrue(version.is_release_build("v2.0.1-exa2"))
         self.assertFalse(version.is_release_build("v2.0.0-rc1"))
         self.assertFalse(version.is_release_build("v2.0.0-dev42"))
 

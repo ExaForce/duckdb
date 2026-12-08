@@ -532,7 +532,7 @@ string(TOLOWER "${GIT_COMMIT_HASH}" GIT_COMMIT_HASH)
 if(DUCKDB_EXPLICIT_VERSION)
   set(DUCKDB_VERSION "${DUCKDB_EXPLICIT_VERSION}")
   if(DUCKDB_VERSION MATCHES
-     "^v([0-9]+)[.]([0-9]+)[.]([0-9]+)(-(alpha|rc|dev)([0-9]+))?$")
+     "^v([0-9]+)[.]([0-9]+)[.]([0-9]+)(-(alpha|rc|dev|exa)([0-9]+))?$")
     set(DUCKDB_MAJOR_VERSION "${CMAKE_MATCH_1}")
     set(DUCKDB_MINOR_VERSION "${CMAKE_MATCH_2}")
     set(DUCKDB_PATCH_VERSION "${CMAKE_MATCH_3}")
