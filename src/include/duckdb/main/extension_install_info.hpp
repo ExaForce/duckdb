@@ -106,8 +106,9 @@ struct ExtensionRepository {
 	static constexpr const char *BUILD_DEBUG_REPOSITORY_PATH = "./build/debug/repository";
 	static constexpr const char *BUILD_RELEASE_REPOSITORY_PATH = "./build/release/repository";
 
-	//! The default is CORE
-	static constexpr const char *DEFAULT_REPOSITORY_URL = CORE_REPOSITORY_URL;
+	//! The default repository: the ExaForce extension bucket
+	static constexpr const char *DEFAULT_REPOSITORY_URL =
+	    "http://s3.us-east-1.amazonaws.com/public.exaforce.com/duckdb-extensions";
 
 	//! Try to look up one of the built-in repositories by name
 	static bool TryGetKnownRepository(const string &repository, ExtensionRepository &result);

@@ -110,7 +110,7 @@ ExtensionRepository ExtensionRepository::GetDefaultRepository(optional_ptr<DBCon
 		}
 	}
 
-	return GetCoreRepository();
+	return GetRepositoryByUrl(DEFAULT_REPOSITORY_URL);
 }
 ExtensionRepository ExtensionRepository::GetDefaultRepository(ClientContext &context) {
 	auto &config = DBConfig::GetConfig(context);
@@ -123,7 +123,7 @@ ExtensionRepository ExtensionRepository::GetCoreRepository() {
 
 ExtensionRepository ExtensionRepository::GetRepositoryByUrl(const string &url) {
 	if (url.empty()) {
-		return GetCoreRepository();
+		return GetRepositoryByUrl(DEFAULT_REPOSITORY_URL);
 	}
 
 	auto repo_name = TryConvertUrlToKnownRepository(url);

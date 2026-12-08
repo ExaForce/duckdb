@@ -141,7 +141,7 @@ public:
 	DUCKDB_API static bool TryAutoLoadExtension(DatabaseInstance &db, const string &extension_name) noexcept;
 	DUCKDB_API static bool TryAutoLoadExtension(ClientContext &context, const string &extension_name) noexcept;
 	//! Where automatic installs go: autoinstall_extension_repository, else custom_extension_repository, else
-	//! DBConfigOptions::default_autoinstall_repository, else the core repository
+	//! DBConfigOptions::default_autoinstall_repository, else the default repository
 	DUCKDB_API static ExtensionRepository GetAutoinstallRepository(DatabaseInstance &db);
 
 	//! Autoload an extension, only if available locally
