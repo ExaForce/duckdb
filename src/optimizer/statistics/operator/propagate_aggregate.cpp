@@ -312,7 +312,7 @@ void StatisticsPropagator::TryExecuteAggregates(LogicalAggregate &aggr, unique_p
 				if (!column_stats) {
 					return;
 				}
-				if (!prg->MinMaxIsExact(storage_index) || prg->HasPendingWrites()) {
+				if (!prg->MinMaxIsExact(storage_index)) {
 					filter_result = FilterPropagateResult::NO_PRUNING_POSSIBLE;
 					break;
 				}
@@ -327,6 +327,11 @@ void StatisticsPropagator::TryExecuteAggregates(LogicalAggregate &aggr, unique_p
 				if (col_filter_result != FilterPropagateResult::FILTER_ALWAYS_TRUE) {
 					filter_result = col_filter_result;
 				}
+			}
+			// Writes only widen stats, so pending writes matter only for kept partitions
+			if (filter_result == FilterPropagateResult::FILTER_ALWAYS_TRUE &&
+			    stats.partition_row_group->HasPendingWrites()) {
+				filter_result = FilterPropagateResult::NO_PRUNING_POSSIBLE;
 			}
 			switch (filter_result) {
 			case FilterPropagateResult::FILTER_ALWAYS_TRUE:
