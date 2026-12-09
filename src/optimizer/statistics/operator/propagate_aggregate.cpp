@@ -127,7 +127,7 @@ bool TryGetValueFromStats(const PartitionStatistics &stats, const StorageIndex &
 	if (!column_stats) {
 		return false;
 	}
-	if (!stats.partition_row_group->MinMaxIsExact(storage_index) || stats.partition_row_group->HasPendingWrites()) {
+	if (!stats.partition_row_group->MinMaxIsExact(storage_index)) {
 		return false;
 	}
 	if (column_stats->GetStatsType() == StatisticsType::NUMERIC_STATS) {
@@ -328,11 +328,6 @@ void StatisticsPropagator::TryExecuteAggregates(LogicalAggregate &aggr, unique_p
 					filter_result = col_filter_result;
 				}
 			}
-			// Writes only widen stats, so pending writes matter only for kept partitions
-			if (filter_result == FilterPropagateResult::FILTER_ALWAYS_TRUE &&
-			    stats.partition_row_group->HasPendingWrites()) {
-				filter_result = FilterPropagateResult::NO_PRUNING_POSSIBLE;
-			}
 			switch (filter_result) {
 			case FilterPropagateResult::FILTER_ALWAYS_TRUE:
 				precomputed_partition_stats.push_back(std::move(stats));
@@ -359,28 +354,27 @@ void StatisticsPropagator::TryExecuteAggregates(LogicalAggregate &aggr, unique_p
 
 	if (!min_max_columns.empty()) {
 		// Execute min/max aggregates on partition statistics
-		for (idx_t agg_idx = 0; agg_idx < min_max_storage_indexes.size(); agg_idx++) {
-			const auto &storage_index = min_max_storage_indexes[agg_idx];
-			const auto &result_type = min_max_columns[agg_idx].result_type;
-			auto &comparator = comparators[agg_idx];
-
-			Value agg_result;
-			if (!TryGetValueFromStats(partition_stats[0], storage_index, *comparator, result_type, agg_result)) {
-				return;
-			}
-			for (idx_t partition_idx = 1; partition_idx < partition_stats.size(); partition_idx++) {
+		vector<Value> min_max_results(min_max_storage_indexes.size());
+		for (idx_t partition_idx = 0; partition_idx < partition_stats.size(); partition_idx++) {
+			auto &partition = partition_stats[partition_idx];
+			for (idx_t agg_idx = 0; agg_idx < min_max_storage_indexes.size(); agg_idx++) {
 				Value rhs;
-				if (!TryGetValueFromStats(partition_stats[partition_idx], storage_index, *comparator, result_type,
-				                          rhs)) {
+				if (!TryGetValueFromStats(partition, min_max_storage_indexes[agg_idx], *comparators[agg_idx],
+				                          min_max_columns[agg_idx].result_type, rhs)) {
 					return;
 				}
-				if (!comparator->Compare(agg_result, rhs)) {
-					agg_result = rhs;
+				if (partition_idx == 0 || !comparators[agg_idx]->Compare(min_max_results[agg_idx], rhs)) {
+					min_max_results[agg_idx] = std::move(rhs);
 				}
 			}
+			// An update becomes pending before it widens the statistics, so check after reading them
+			if (partition.partition_row_group->HasPendingWrites()) {
+				return;
+			}
+		}
+		for (auto &agg_result : min_max_results) {
 			types.push_back(agg_result.type());
-			auto expr = make_uniq<BoundConstantExpression>(agg_result);
-			agg_results.push_back(std::move(expr));
+			agg_results.push_back(make_uniq<BoundConstantExpression>(std::move(agg_result)));
 		}
 	}
 	if (!count_star_idxs.empty()) {
