@@ -666,6 +666,18 @@ SLWQo0+/ciQ21Zwz5SwimX8ep1YpqYirO04gcyGZzAfGboXRvdUwA+1bZvuUXdKC
 EMS5gLv50CzQqJXK9mNzPuYXNUIc4Pw4ssVWe0OfN3Od90gl5uFUwk/G9lWSYnBN
 3wIDAQAB
 -----END PUBLIC KEY-----
+)",
+    // ExaForce: the AWS KMS key alias/duckdb-extension-signing, which signs the extensions of the exa builds
+    R"(
+-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqzZ9NuEvLrwAB8sdtbSw
+h2yfLHNM/Hs6doBZi2SvAz1j1/wd0DclcAoewlS2/ywOGbboirv7vIJQQ9QHXd9A
+TXK6f15CIDFGUL+jSj00CSYVoPkk5kSsDp02zmsSAXwq6qin+ctQQw45qta86heI
+2AhgZe10ga0cEJYXeb3SmBmdqOSd/Giqy2FfWfFL4fBXXj/iXjw0KAljm37klVRl
+x4A2VS0ufszLwRbx0p1cQo7zzc6Clnlajs3ujJWY8/Z1c93h/JIgW1r3RUch/jS6
+xqlNg4zU/DrBETpl6aaCNahrPsAX+gFOmUsDHbPXoix7b8TbOGmLA919QfW6Og9/
+9wIDAQAB
+-----END PUBLIC KEY-----
 )", nullptr};
 
 static const char *const community_public_keys[] = {
