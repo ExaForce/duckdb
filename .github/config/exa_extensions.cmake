@@ -19,6 +19,11 @@ include("${CMAKE_CURRENT_LIST_DIR}/extensions/aws.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/postgres_scanner.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/spatial.cmake")
 
+duckdb_extension_load(tpcds)
+duckdb_extension_load(tpch)
+duckdb_extension_load(autocomplete)
+duckdb_extension_statically_link(autocomplete)
+
 duckdb_extension_load(vectorscan
     GIT_URL https://github.com/ExaForce/vectorscan
     GIT_TAG 8dbb02fac12790ad5f95d97d794d3a694fa807f4
