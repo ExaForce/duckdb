@@ -18,6 +18,8 @@ duckdb_extension_statically_link(httpfs)
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/aws.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/postgres_scanner.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/spatial.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/extensions/avro.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/extensions/iceberg.cmake")
 
 duckdb_extension_load(tpcds)
 duckdb_extension_load(tpch)
