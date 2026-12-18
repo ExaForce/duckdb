@@ -19,8 +19,10 @@ include("${CMAKE_CURRENT_LIST_DIR}/extensions/aws.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/postgres_scanner.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/extensions/spatial.cmake")
 
-# in DuckDB's own tree, but not a default extension; superset makes its Documentation sample data with it
 duckdb_extension_load(tpcds)
+duckdb_extension_load(tpch)
+duckdb_extension_load(autocomplete)
+duckdb_extension_statically_link(autocomplete)
 
 duckdb_extension_load(vectorscan
     GIT_URL https://github.com/ExaForce/vectorscan
