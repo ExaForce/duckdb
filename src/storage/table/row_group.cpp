@@ -2082,13 +2082,15 @@ PartitionStatistics RowGroup::GetPartitionStats(SegmentNode<RowGroup> &row_group
 		return result;
 	}
 
+	// An append creates the version info before it raises the count, so read the count first
+	const idx_t row_count = row_group_ref.count;
 	auto vinfo = row_group_ref.GetVersionInfoIfLoaded();
 	bool has_uncommitted_changes = false;
 	if (vinfo) {
 		result.count = row_group_ref.GetVisibleRowCount(transaction);
 		has_uncommitted_changes = vinfo->HasUncommittedChanges();
 	} else {
-		result.count = row_group_ref.count;
+		result.count = row_count;
 	}
 	result.count_type = has_uncommitted_changes ? CountType::COUNT_APPROXIMATE : CountType::COUNT_EXACT;
 	const bool is_exact = result.count == row_group_ref.count && (!vinfo || !vinfo->HasDeletes());

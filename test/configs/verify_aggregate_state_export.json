@@ -18,6 +18,7 @@
         "test/optimizer/pushdown/filter_cannot_pushdown.test",
         "test/optimizer/eager_aggregate_execution.test",
         "test/optimizer/eager_aggregate_execution_parquet.test",
+        "test/optimizer/eager_aggregate_pending_writes.test",
         "test/optimizer/partial_aggregate_precomputation.test",
         "test/optimizer/partial_aggregate_pushdown_serialized_plan.test",
         "test/optimizer/partial_aggregate_pushdown_throwing_argument.test",
