@@ -28,4 +28,4 @@ SELECT count(*) FROM base_and_delta JOIN facts USING (k) WHERE h BETWEEN 0 AND 3
 query II
 EXPLAIN SELECT * FROM base_and_delta JOIN facts USING (k) WHERE h BETWEEN 0 AND 30;
 ----
-physical_plan	<REGEX>:(?s).*HASH_JOIN[^~]*~1,093,422 rows.*
+physical_plan	<REGEX>:(?s).*HASH_JOIN[^~]*~31,291 rows.*
