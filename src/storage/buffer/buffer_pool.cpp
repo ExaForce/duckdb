@@ -558,6 +558,10 @@ idx_t BufferPool::GetAllocatorBulkDeallocationFlushThreshold() {
 	return allocator_bulk_deallocation_flush_threshold;
 }
 
+void BufferPool::SetAllocatorPurgeOnEviction(bool enable) {
+	allocator_purge_on_eviction = enable;
+}
+
 idx_t BufferPool::GetBulkDeallocationFlushThreshold() const {
 	// freed memory that the allocator still holds must stay a small fraction of the memory limit
 	return maximum_memory.load(std::memory_order_relaxed) / BULK_DEALLOCATION_FLUSH_DIVISOR;
@@ -568,6 +572,9 @@ void BufferPool::FlushAllocator(const optional_idx extra_memory) {
 }
 
 void BufferPool::FlushOnBulkDeallocation() {
+	if (!allocator_purge_on_eviction.load(std::memory_order_relaxed)) {
+		return;
+	}
 	const auto threshold = GetBulkDeallocationFlushThreshold();
 	const auto deallocated = block_allocator.GetEstimatedUnflushedMemory();
 	if (deallocated < threshold) {

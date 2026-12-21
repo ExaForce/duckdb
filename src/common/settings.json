@@ -47,6 +47,16 @@
         ]
     },
     {
+        "name": "allocator_purge_on_eviction",
+        "description": "Whether eviction purges the allocator once freed memory could push memory usage past the memory limit.",
+        "type": "BOOLEAN",
+        "default_scope": "global",
+        "default_value": "true",
+        "on_callbacks": [
+            "set"
+        ]
+    },
+    {
         "name": "allow_community_extensions",
         "description": "Allow loading extensions build by the community.",
         "type": "BOOLEAN",

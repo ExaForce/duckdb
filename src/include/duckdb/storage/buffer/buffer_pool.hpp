@@ -56,6 +56,8 @@ public:
 	//! If bulk deallocation larger than this occurs, flush outstanding allocations
 	void SetAllocatorBulkDeallocationFlushThreshold(idx_t threshold);
 	idx_t GetAllocatorBulkDeallocationFlushThreshold();
+	//! Whether eviction purges the allocator once freed memory could push memory usage past the memory limit
+	void SetAllocatorPurgeOnEviction(bool enable);
 
 	void UpdateUsedMemory(MemoryTag tag, int64_t size);
 
@@ -185,6 +187,8 @@ protected:
 	atomic<idx_t> maximum_memory;
 	//! If bulk deallocation larger than this occurs, flush outstanding allocations
 	atomic<idx_t> allocator_bulk_deallocation_flush_threshold;
+	//! Whether eviction purges the allocator once freed memory could push memory usage past the memory limit
+	atomic<bool> allocator_purge_on_eviction {true};
 	//! Freed memory is flushed once it exceeds this fraction of the memory limit
 	static constexpr idx_t BULK_DEALLOCATION_FLUSH_DIVISOR = 16;
 	//! Record timestamps of buffer manager unpin() events. Usable by custom eviction policies.

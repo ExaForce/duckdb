@@ -126,6 +126,18 @@ void AllocatorBackgroundThreadsSetting::OnSet(SettingCallbackInfo &info, Value &
 }
 
 //===----------------------------------------------------------------------===//
+// Allocator Purge On Eviction
+//===----------------------------------------------------------------------===//
+void AllocatorPurgeOnEvictionSetting::OnSet(SettingCallbackInfo &info, Value &input) {
+	if (input.IsNull()) {
+		throw InvalidInputException("%s setting cannot be NULL", AllocatorPurgeOnEvictionSetting::Name);
+	}
+	if (info.config.buffer_pool) {
+		info.config.buffer_pool->SetAllocatorPurgeOnEviction(input.GetValue<bool>());
+	}
+}
+
+//===----------------------------------------------------------------------===//
 // Allocator Bulk Deallocation Flush Threshold
 //===----------------------------------------------------------------------===//
 void AllocatorBulkDeallocationFlushThresholdSetting::SetGlobal(DatabaseInstance *db, DBConfig &config,
