@@ -1,0 +1,31 @@
+# name: test/optimizer/statistics/union_all_join_cardinality.test
+# description: Estimate a join on a UNION ALL of a base table and a disjoint delta table
+# group: [statistics]
+
+statement ok
+SET profiling_renderer_settings = MAP {'operator_casing': 'upper'};
+
+statement ok
+CREATE TABLE base AS SELECT i AS k FROM range(392500) t(i);
+
+statement ok
+CREATE TABLE delta AS SELECT i AS k FROM range(392500, 409400) t(i);
+
+statement ok
+CREATE VIEW base_and_delta AS FROM base UNION ALL FROM delta;
+
+statement ok
+CREATE TABLE facts AS
+SELECT i AS id, 392000 + (i % 13256) AS k, i // 1000 AS h
+FROM range(155400) t(i);
+
+query I
+SELECT count(*) FROM base_and_delta JOIN facts USING (k) WHERE h BETWEEN 0 AND 30;
+----
+31000
+
+# The keys of base_and_delta are unique, so the join returns 31,000 rows.
+query II
+EXPLAIN SELECT * FROM base_and_delta JOIN facts USING (k) WHERE h BETWEEN 0 AND 30;
+----
+physical_plan	<REGEX>:(?s).*HASH_JOIN[^~]*~31,291 rows.*

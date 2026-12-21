@@ -213,6 +213,16 @@ static idx_t AddDistinctCounts(idx_t left, idx_t right) {
 	return result;
 }
 
+static bool IsReliableDomainSource(DistinctCountSource source) {
+	return source == DistinctCountSource::HLL || source == DistinctCountSource::EXACT;
+}
+
+//! The sum of reliable domains is a reliable upper bound of the union's domain
+static DistinctCountSource UnionDomainSource(DistinctCountSource left, DistinctCountSource right) {
+	return IsReliableDomainSource(left) && IsReliableDomainSource(right) ? DistinctCountSource::HLL
+	                                                                     : DistinctCountSource::CARDINALITY;
+}
+
 static optional<RelationStats> ExtractSetOperationStats(LogicalSetOperation &setop,
                                                         const vector<reference<const RelationStats>> &child_stats) {
 	if (child_stats.empty()) {
@@ -261,7 +271,7 @@ static optional<RelationStats> ExtractSetOperationStats(LogicalSetOperation &set
 				    AddDistinctCounts(total_domain.distinct_count, child_column.total_domain.distinct_count);
 				current_domain.distinct_count =
 				    AddDistinctCounts(current_domain.distinct_count, child_column.current_domain.distinct_count);
-				total_domain.source = DistinctCountSource::CARDINALITY;
+				total_domain.source = UnionDomainSource(total_domain.source, child_column.total_domain.source);
 				current_domain.source = DistinctCountSource::CARDINALITY;
 				break;
 			case LogicalOperatorType::LOGICAL_INTERSECT:

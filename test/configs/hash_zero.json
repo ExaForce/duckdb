@@ -108,6 +108,7 @@
         "test/optimizer/statistics/current_domain_join.test",
         "test/optimizer/statistics/current_domain_semi_anti.test",
         "test/optimizer/statistics/right_semi_join_filter.test",
+        "test/optimizer/statistics/union_all_join_cardinality.test",
         "test/sql/optimizer/secure_view_join_filter_pushdown.test"
       ]
     },
