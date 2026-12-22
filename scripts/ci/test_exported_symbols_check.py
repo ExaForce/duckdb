@@ -62,6 +62,19 @@ class ExportedSymbolsCheckTest(unittest.TestCase):
             ],
         )
 
+    def test_find_culprits_allows_the_random_device_imports_of_httpfs(self):
+        undefined_symbols = [
+            "std::random_device::_M_init(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)",
+            "std::random_device::_M_getval()",
+            "std::random_device::_M_fini()",
+        ]
+
+        self.assertEqual(exported_symbols_check.find_culprits([], undefined_symbols), [])
+        self.assertEqual(
+            exported_symbols_check.find_culprits(["std::random_device::_M_getval()"], []),
+            ["std::random_device::_M_getval()"],
+        )
+
     def test_main_selects_defined_and_undefined_symbols(self):
         with tempfile.NamedTemporaryFile() as library:
             with mock.patch.object(
