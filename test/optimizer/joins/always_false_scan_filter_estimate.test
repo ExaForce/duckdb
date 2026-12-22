@@ -1,0 +1,52 @@
+# name: test/optimizer/joins/always_false_scan_filter_estimate.test
+# description: A scan predicate that the column statistics prove false gives an estimate of 0 rows
+# group: [joins]
+
+statement ok
+CREATE TABLE sessions_base AS SELECT i AS id, TIMESTAMP '2026-01-01' + INTERVAL (i) MINUTE AS end_time
+FROM range(1000) r(i);
+
+statement ok
+CREATE TABLE sessions_recent AS SELECT 1000 + i AS id, TIMESTAMP '2026-02-01' + INTERVAL (i) MINUTE AS end_time
+FROM range(100) r(i);
+
+statement ok
+CREATE VIEW sessions AS SELECT * FROM sessions_base UNION ALL SELECT * FROM sessions_recent;
+
+# Keep the predicate in the scan so the estimator, rather than predicate removal, is tested.
+statement ok
+SET disabled_optimizers='statistics_propagation';
+
+statement ok
+PRAGMA explain_output='optimized_only';
+
+# The largest end_time of sessions_base is before the bound, so no row of it can pass the filter.
+query II
+EXPLAIN (FORMAT JSON) SELECT * FROM sessions_base WHERE end_time >= TIMESTAMP '2026-01-15';
+----
+logical_opt	<REGEX>:.*"name":\s*"SEQ_SCAN".*"Estimated Cardinality":\s*"0".*
+
+# A filter that some rows can pass uses the default selectivity.
+query II
+EXPLAIN (FORMAT JSON) SELECT * FROM sessions_base WHERE end_time >= TIMESTAMP '2026-01-01 08:00';
+----
+logical_opt	<REGEX>:.*"name":\s*"SEQ_SCAN".*"Estimated Cardinality":\s*"200".*
+
+# In a UNION ALL, only the part that the statistics exclude is estimated as empty.
+query II
+EXPLAIN (FORMAT JSON) SELECT * FROM sessions WHERE end_time >= TIMESTAMP '2026-01-15';
+----
+logical_opt	<REGEX>:.*"Table":\s*"[^"]*sessions_base".*"Estimated Cardinality":\s*"0".*
+
+query II
+EXPLAIN (FORMAT JSON) SELECT * FROM sessions WHERE end_time >= TIMESTAMP '2026-01-15';
+----
+logical_opt	<REGEX>:.*"Table":\s*"[^"]*sessions_recent".*"Estimated Cardinality":\s*"100".*
+
+query I
+SELECT count(*) FROM sessions WHERE end_time >= TIMESTAMP '2026-01-15';
+----
+100
+
+statement ok
+RESET disabled_optimizers;
