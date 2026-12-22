@@ -37,6 +37,14 @@ WHITELIST = [
     'CreateAPIv1()',
 ]
 
+# The exa engine links httpfs. Its httplib seeds random_string() with std::random_device, so libduckdb.so imports
+# these three from libstdc++. Any other use of std::random_device, and any export of it, is still refused.
+ALLOWED_IMPORTS = (
+    'std::random_device::_M_init(',
+    'std::random_device::_M_getval()',
+    'std::random_device::_M_fini()',
+)
+
 
 def get_symbols(library: str, selection: str) -> list[str]:
     result = subprocess.run(
@@ -56,7 +64,8 @@ def get_symbols(library: str, selection: str) -> list[str]:
 
 
 def find_culprits(defined_symbols: list[str], undefined_symbols: list[str]) -> list[str]:
-    candidates = defined_symbols + [symbol for symbol in undefined_symbols if 'random_device' in symbol]
+    imports = [symbol for symbol in undefined_symbols if 'random_device' in symbol]
+    candidates = defined_symbols + [symbol for symbol in imports if not symbol.startswith(ALLOWED_IMPORTS)]
     return [
         symbol for symbol in candidates if not any(entry in symbol for entry in WHITELIST) or 'random_device' in symbol
     ]
