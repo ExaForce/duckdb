@@ -28,7 +28,7 @@ duckdb_extension_statically_link(autocomplete)
 
 duckdb_extension_load(vectorscan
     GIT_URL https://github.com/ExaForce/vectorscan
-    GIT_TAG 8dbb02fac12790ad5f95d97d794d3a694fa807f4
+    GIT_TAG 51f5879a0b457a7760a7c926cb7fa36e59f557d7
     SUBMODULES extension-ci-tools
     )
 
