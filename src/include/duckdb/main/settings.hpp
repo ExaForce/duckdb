@@ -172,6 +172,20 @@ struct AllocatorFlushThresholdSetting {
 	static void OnSet(SettingCallbackInfo &info, Value &input);
 };
 
+struct AllocatorPurgeOnEvictionSetting {
+	using RETURN_TYPE = bool;
+	static constexpr const char *Name = "allocator_purge_on_eviction";
+	static constexpr const char *Description =
+	    "Whether eviction purges the allocator once freed memory could push memory usage past the memory limit.";
+	static constexpr const char *InputType = "BOOLEAN";
+	static constexpr bool IsDebug = false;
+	static constexpr bool IsDeprecated = false;
+	static constexpr const char *DefaultValue = "true";
+	static constexpr SettingScopeTarget Scope = SettingScopeTarget::GLOBAL_DEFAULT;
+	static constexpr idx_t SettingIndex = NEXT_SETTING_INDEX();
+	static void OnSet(SettingCallbackInfo &info, Value &input);
+};
+
 struct AllowCommunityExtensionsSetting {
 	using RETURN_TYPE = bool;
 	static constexpr const char *Name = "allow_community_extensions";

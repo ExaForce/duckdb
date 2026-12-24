@@ -1,0 +1,38 @@
+# name: test/sql/settings/allocator_purge_on_eviction.test
+# description: Test allocator_purge_on_eviction setting
+# group: [settings]
+
+query I
+SELECT current_setting('allocator_purge_on_eviction')
+----
+true
+
+statement ok
+SET allocator_purge_on_eviction=false
+
+query I
+SELECT current_setting('allocator_purge_on_eviction')
+----
+false
+
+statement error
+SET allocator_purge_on_eviction=NULL
+----
+cannot be NULL
+
+# eviction still works with the purge off
+statement ok
+SET memory_limit='100MB'
+
+query I
+SELECT count(*) FROM (SELECT i % 1000000 AS k, min(i::VARCHAR || 'xxxxxxxxxxxxxxxx') FROM range(4000000) t(i) GROUP BY k)
+----
+1000000
+
+statement ok
+RESET allocator_purge_on_eviction
+
+query I
+SELECT current_setting('allocator_purge_on_eviction')
+----
+true
